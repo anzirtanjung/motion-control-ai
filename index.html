@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Motion Control</title>
+<meta name="description" content="Generate Kling motion control videos using Magnific/Freepik API">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0a0a0a;color:#e8e8e8;min-height:100vh}
+.page{max-width:560px;margin:0 auto;padding:2.5rem 1.25rem 5rem}
+.hdr{text-align:center;margin-bottom:2.5rem}
+.hdr h1{font-size:2rem;font-weight:800;letter-spacing:.05em;color:#fff;text-transform:uppercase}
+.hdr .sub{font-size:13px;color:#666;margin-top:5px}
+.hdr .credit{font-size:12px;color:#444;margin-top:6px}
+.hdr .credit a{color:#555;text-decoration:none}
+.hdr .credit a:hover{color:#888}
+.field{margin-bottom:1.4rem}
+.ftop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.flabel{font-size:11px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.05em}
+.fhint{font-size:11px;color:#3a3a3a}
+.kw{position:relative}
+.kw input{width:100%;background:#111;border:1px solid #1e1e1e;border-radius:8px;padding:11px 44px 11px 14px;font-size:14px;color:#e8e8e8;outline:none;transition:border-color .15s}
+.kw input:focus{border-color:#2e2e2e}
+.kw input::placeholder{color:#333}
+.eyebtn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#444;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+.dz{background:#111;border:1.5px dashed #1e1e1e;border-radius:10px;padding:2rem 1.25rem;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+.dz:hover,.dz.over{border-color:#2e2e2e;background:#141414}
+.dz .dzico{font-size:22px;margin-bottom:.5rem;opacity:.35}
+.dz .dzmain{font-size:14px;color:#555}
+.dz .dzsub{font-size:12px;color:#333;margin-top:3px}
+.prev-img{width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:.75rem;display:none}
+.prev-vid{width:100%;max-height:180px;border-radius:8px;margin-top:.75rem;display:none}
+.fname{font-size:11px;color:#3a3a3a;margin-top:5px;display:none}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#111;border:1px solid #1a1a1a;border-radius:8px;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+.opt:hover{border-color:#252525;background:#141414}
+.opt.on{border-color:#2a2a2a;background:#161616}
+.radio{width:16px;height:16px;border-radius:50%;border:1.5px solid #252525;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .15s}
+.opt.on .radio{border-color:#555}
+.opt.on .radio::after{content:'';width:8px;height:8px;border-radius:50%;background:#ccc;display:block}
+.opt-label{font-size:14px;color:#999}
+.opt.on .opt-label{color:#ccc}
+textarea{width:100%;background:#111;border:1px solid #1e1e1e;border-radius:8px;padding:11px 14px;font-size:14px;color:#e8e8e8;resize:vertical;min-height:80px;outline:none;font-family:inherit;transition:border-color .15s}
+textarea:focus{border-color:#2e2e2e}
+textarea::placeholder{color:#333}
+.slrow{display:flex;align-items:center;gap:10px}
+.slrow span{font-size:11px;color:#333;flex-shrink:0}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:3px;background:#1e1e1e;border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#ccc;cursor:pointer}
+input[type=range]::-webkit-slider-thumb:hover{background:#eee}
+.genbtn{width:100%;padding:.9rem;background:#e0e0e0;color:#0a0a0a;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,transform .1s;margin-top:.25rem}
+.genbtn:hover:not(:disabled){background:#fff}
+.genbtn:active:not(:disabled){transform:scale(.985)}
+.genbtn:disabled{opacity:.2;cursor:not-allowed}
+.sbar{display:none;margin-top:1rem;background:#111;border:1px solid #1a1a1a;border-radius:8px;padding:.8rem 1rem;font-size:13px;color:#555;align-items:center;gap:10px}
+.sbar.show{display:flex}
+.spin{width:14px;height:14px;border:1.5px solid #222;border-top-color:#555;border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ebox{display:none;margin-top:.75rem;background:#120808;border:1px solid #2a0f0f;border-radius:8px;padding:.8rem 1rem;font-size:13px;color:#f87171;line-height:1.5}
+.rbox{display:none;margin-top:1.5rem}
+.rbox video{width:100%;border-radius:10px;background:#000}
+.rlinks{display:flex;gap:1.25rem;margin-top:.75rem;flex-wrap:wrap}
+.rlinks a{font-size:13px;color:#555;text-decoration:none;display:flex;align-items:center;gap:5px;transition:color .15s}
+.rlinks a:hover{color:#999}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <h1>AI MOTION CONTROL</h1>
+    <div class="sub">motion control generator</div>
+    <div class="credit"><!-- tambah credit di sini jika mau --></div>
+  </div>
+
+  <div class="field">
+    <div class="ftop">
+      <span class="flabel">API Key</span>
+      <span class="fhint">Magnific / Freepik API key — tidak disimpan</span>
+    </div>
+    <div class="kw">
+      <input type="password" id="apiKey" placeholder="Masukkan API key kamu..." autocomplete="off">
+      <button class="eyebtn" id="eyeBtn" onclick="toggleEye()">👁</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="ftop">
+      <span class="flabel">Reference Image</span>
+      <span class="fhint">JPG, PNG, WebP · max 15 MB</span>
+    </div>
+    <div class="dz" id="imgZone">
+      <div class="dzico">🖼️</div>
+      <div class="dzmain" id="imgMain">Klik atau drag gambar di sini</div>
+      <div class="dzsub">Foto karakter yang akan digerakkan</div>
+    </div>
+    <img id="imgPrev" class="prev-img" alt="preview gambar">
+    <div class="fname" id="imgFname"></div>
+  </div>
+
+  <div class="field">
+    <div class="ftop">
+      <span class="flabel">Reference Video</span>
+      <span class="fhint">MP4, MOV, WebM · max 100 MB</span>
+    </div>
+    <div class="dz" id="vidZone">
+      <div class="dzico">🎬</div>
+      <div class="dzmain" id="vidMain">Klik atau drag video di sini</div>
+      <div class="dzsub">Video gerakan yang akan ditiru</div>
+    </div>
+    <video id="vidPrev" class="prev-vid" controls muted playsinline></video>
+    <div class="fname" id="vidFname"></div>
+  </div>
+
+  <div class="field">
+    <div class="ftop"><span class="flabel">Model</span></div>
+    <div class="opts" id="grpModel">
+      <div class="opt on" data-v="kling-v2.6-std" onclick="pick('grpModel',this)"><div class="radio"></div><span class="opt-label">Kling 2.6 Standard</span></div>
+      <div class="opt" data-v="kling-v2.6-pro" onclick="pick('grpModel',this)"><div class="radio"></div><span class="opt-label">Kling 2.6 Pro</span></div>
+      <div class="opt" data-v="kling-v3-std" onclick="pick('grpModel',this)"><div class="radio"></div><span class="opt-label">Kling 3 Standard</span></div>
+      <div class="opt" data-v="kling-v3-pro" onclick="pick('grpModel',this)"><div class="radio"></div><span class="opt-label">Kling 3 Pro</span></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="ftop">
+      <span class="flabel">Prompt</span>
+      <span class="fhint">Opsional</span>
+    </div>
+    <textarea id="prompt" placeholder="Deskripsikan gaya, latar, atau arah scene... (opsional)"></textarea>
+  </div>
+
+  <div class="field">
+    <div class="ftop"><span class="flabel">Character Orientation</span></div>
+    <div class="opts" id="grpOrient">
+      <div class="opt on" data-v="video" onclick="pick('grpOrient',this)"><div class="radio"></div><span class="opt-label">Video (default)</span></div>
+      <div class="opt" data-v="image" onclick="pick('grpOrient',this)"><div class="radio"></div><span class="opt-label">Image</span></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="ftop">
+      <span class="flabel">CFG Scale</span>
+      <span class="fhint" id="cfgHint">0.50 · 0 = bebas, 1 = ketat</span>
+    </div>
+    <div class="slrow">
+      <span>0</span>
+      <input type="range" min="0" max="1" step="0.05" value="0.5" id="cfg"
+        oninput="document.getElementById('cfgHint').textContent=parseFloat(this.value).toFixed(2)+' · 0 = bebas, 1 = ketat'">
+      <span>1</span>
+    </div>
+  </div>
+
+  <button class="genbtn" id="genBtn" onclick="generate()" disabled>Generate Video</button>
+
+  <div class="sbar" id="sbar"><div class="spin"></div><span id="sbarTxt"></span></div>
+  <div class="ebox" id="ebox"></div>
+
+  <div class="rbox" id="rbox">
+    <video id="rVid" controls playsinline></video>
+    <div class="rlinks">
+      <a id="dlBtn" href="#" download>⬇ Download Video</a>
+      <a id="openBtn" href="#" target="_blank">↗ Buka di tab baru</a>
+    </div>
+  </div>
+
+</div>
+<script>
+let imgFile=null,vidFile=null,timer=null;
+const S={model:'kling-v2.6-std',orient:'video'};
+
+document.getElementById('apiKey').addEventListener('input',checkReady);
+
+function toggleEye(){
+  const i=document.getElementById('apiKey');
+  i.type=i.type==='password'?'text':'password';
+}
+
+function pick(gid,el){
+  document.querySelectorAll('#'+gid+' .opt').forEach(o=>o.classList.remove('on'));
+  el.classList.add('on');
+  S[gid==='grpModel'?'model':'orient']=el.dataset.v;
+}
+
+function checkReady(){
+  document.getElementById('genBtn').disabled=
+    !(document.getElementById('apiKey').value.trim()&&imgFile&&vidFile);
+}
+
+function setupZone(zid,accept,cb){
+  const z=document.getElementById(zid);
+  z.addEventListener('click',()=>{
+    const inp=document.createElement('input');
+    inp.type='file';inp.accept=accept;
+    inp.onchange=()=>{if(inp.files[0])cb(inp.files[0]);};
+    inp.click();
+  });
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over');});
+  z.addEventListener('dragleave',()=>z.classList.remove('over'));
+  z.addEventListener('drop',e=>{
+    e.preventDefault();z.classList.remove('over');
+    if(e.dataTransfer.files[0])cb(e.dataTransfer.files[0]);
+  });
+}
+
+setupZone('imgZone','image/jpeg,image/png,image/webp',f=>{
+  imgFile=f;
+  const p=document.getElementById('imgPrev');
+  p.src=URL.createObjectURL(f);p.style.display='block';
+  document.getElementById('imgMain').textContent='✓ '+f.name;
+  const fn=document.getElementById('imgFname');
+  fn.textContent=(f.size/1024/1024).toFixed(2)+' MB';fn.style.display='block';
+  checkReady();
+});
+
+setupZone('vidZone','video/mp4,video/quicktime,video/webm',f=>{
+  vidFile=f;
+  const p=document.getElementById('vidPrev');
+  p.src=URL.createObjectURL(f);p.style.display='block';
+  document.getElementById('vidMain').textContent='✓ '+f.name;
+  const fn=document.getElementById('vidFname');
+  fn.textContent=(f.size/1024/1024).toFixed(2)+' MB';fn.style.display='block';
+  checkReady();
+});
+
+function setStat(msg){
+  const b=document.getElementById('sbar');b.classList.add('show');
+  document.getElementById('sbarTxt').textContent=msg;
+}
+function hideStat(){document.getElementById('sbar').classList.remove('show');}
+function showErr(m){const b=document.getElementById('ebox');b.textContent='⚠ '+m;b.style.display='block';}
+function hideErr(){document.getElementById('ebox').style.display='none';}
+
+function toB64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result.split(',')[1]);
+    r.onerror=()=>rej(new Error('Gagal baca file'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function generate(){
+  hideErr();
+  document.getElementById('rbox').style.display='none';
+  if(timer){clearInterval(timer);timer=null;}
+
+  const key=document.getElementById('apiKey').value.trim();
+  const prompt=document.getElementById('prompt').value.trim();
+  const cfg=parseFloat(document.getElementById('cfg').value);
+  const btn=document.getElementById('genBtn');
+  btn.disabled=true;btn.textContent='Memproses...';
+
+  try{
+    setStat('Mengonversi file ke base64...');
+    const imgB64=await toB64(imgFile);
+    const vidB64=await toB64(vidFile);
+
+    let ep,pollBase;
+    if(S.model==='kling-v3-pro'){ep='kling-v3-pro';pollBase='kling-v3';}
+    else if(S.model==='kling-v3-std'){ep='kling-v3-std';pollBase='kling-v3';}
+    else if(S.model==='kling-v2.6-pro'){ep='kling-v2.6-pro';pollBase='kling-v2.6';}
+    else{ep='kling-v2.6-std';pollBase='kling-v2.6';}
+
+    const body={
+      cfg_scale:cfg,
+      character_orientation:S.orient,
+      start_image_url:'data:'+imgFile.type+';base64,'+imgB64,
+      motion_video_url:'data:'+vidFile.type+';base64,'+vidB64,
+    };
+    if(prompt)body.prompt=prompt;
+
+    setStat('Mengirim ke Magnific API...');
+    const res=await fetch('/api/proxy/'+ep,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-magnific-api-key':key},
+      body:JSON.stringify(body)
+    });
+    const d=await res.json();
+    if(!res.ok)throw new Error(d.message||d.error||JSON.stringify(d));
+
+    const taskId=d.data?.task_id||d.task_id;
+    if(!taskId)throw new Error('Tidak ada task_id: '+JSON.stringify(d));
+
+    let n=0;
+    setStat('Menunggu hasil (30–120 detik)... Task: '+taskId);
+    timer=setInterval(async()=>{
+      n++;
+      try{
+        const pr=await fetch('/api/proxy/'+pollBase+'/'+taskId,{
+          headers:{'x-magnific-api-key':key}
+        });
+        const pd=await pr.json();
+        const st=pd.data?.status;
+        const gen=pd.data?.generated;
+        if(st==='COMPLETED'&&gen&&gen.length){
+          clearInterval(timer);timer=null;hideStat();
+          const url=gen[0];
+          document.getElementById('rVid').src=url;
+          document.getElementById('dlBtn').href=url;
+          document.getElementById('openBtn').href=url;
+          document.getElementById('rbox').style.display='block';
+          btn.textContent='Generate Video';checkReady();
+        }else if(st==='FAILED'||st==='ERROR'){
+          clearInterval(timer);timer=null;
+          throw new Error('Generate gagal. Status: '+st);
+        }else{
+          setStat('Status: '+(st||'PROCESSING')+' — cek ke-'+n+'...');
+        }
+      }catch(e){
+        if(timer){clearInterval(timer);timer=null;}
+        hideStat();showErr(e.message);
+        btn.textContent='Generate Video';checkReady();
+      }
+    },5000);
+
+  }catch(e){
+    hideStat();showErr(e.message);
+    btn.textContent='Generate Video';checkReady();
+  }
+}
+</script>
+</body>
+</html>
