@@ -1,7 +1,3 @@
 {
-  "functions": {
-    "api/proxy/[...path].js": {
-      "maxDuration": 120
-    }
-  }
+  "version": 2
 }
